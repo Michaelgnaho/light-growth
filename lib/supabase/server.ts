@@ -13,7 +13,9 @@ export async function createClient() {
         },
         setAll(list) {
           try {
-            list.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+            list.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options),
+            );
           } catch {
             // Called from a Server Component: the middleware refreshes the session instead.
           }
