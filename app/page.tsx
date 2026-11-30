@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import "@/app/landing";
+import "./landing.css";
 
 const Icon = ({ d }: { d: string }) => (
   <svg
