@@ -19,7 +19,7 @@ const Icon = ({ d }: { d: string }) => (
 const FEATURES = [
   {
     title: "Daily spiritual tasks",
-    text: "Prayer, Scripture and more, waiting for you every morning. Simple, clear and doable.",
+    text: "Prayer, Scripture and many more, waiting for you every morning. Simple, clear and doable.",
     d: "M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
   },
   {
