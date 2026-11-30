@@ -25,6 +25,13 @@ export default async function AppLayout({
 
   if (!profile || profile.status !== "active") {
     const status = profile?.status ?? "pending";
+    const { data: links } =
+      status === "pending"
+        ? await supabase.rpc("community_links")
+        : { data: null };
+    const whatsapp =
+      (links as { whatsapp_group_url: string | null } | null)
+        ?.whatsapp_group_url ?? null;
     return (
       <main className="page narrow stack">
         <h1>{status === "pending" ? "Almost there" : "Account unavailable"}</h1>
@@ -36,6 +43,28 @@ export default async function AppLayout({
           {status === "rejected" &&
             "Your registration was not approved. Please contact the Academy team."}
         </p>
+        {status === "pending" && whatsapp && (
+          <section className="card stack">
+            <h2>While you wait, join our WhatsApp group</h2>
+            <p className="muted">
+              Meet the community and get announcements as soon as they are
+              shared.
+            </p>
+            <a
+              className="btn btn-gold block"
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                textAlign: "center",
+                lineHeight: "28px",
+                textDecoration: "none",
+              }}
+            >
+              Join the WhatsApp group
+            </a>
+          </section>
+        )}
         <SignOutButton />
       </main>
     );

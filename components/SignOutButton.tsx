@@ -2,11 +2,15 @@
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export default function SignOutButton() {
+export default function SignOutButton({
+  className = "btn",
+}: {
+  className?: string;
+}) {
   const router = useRouter();
   return (
     <button
-      className="btn"
+      className={className}
       onClick={async () => {
         await createClient().auth.signOut();
         router.replace("/login");

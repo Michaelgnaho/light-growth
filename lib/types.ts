@@ -10,6 +10,10 @@ export interface Profile {
   reminder_time: string;
   notify_email: boolean;
   notify_whatsapp: boolean;
+  notify_admin: boolean;
+  notify_buddy: boolean;
+  notify_mentor: boolean;
+  notify_tasks: boolean;
   time_zone: string;
 }
 

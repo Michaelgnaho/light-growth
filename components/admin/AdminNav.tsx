@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import SignOutButton from "@/components/SignOutButton";
 
 const LINKS = [
   { href: "/admin", label: "Overview", exact: true },
@@ -20,9 +21,15 @@ export default function AdminNav({ name }: { name: string }) {
         <strong className="admin-brand">Academy admin</strong>
         <nav aria-label="Admin" className="admin-links">
           {LINKS.map((l) => {
-            const active = l.exact ? path === l.href : path === l.href || path.startsWith(`${l.href}/`);
+            const active = l.exact
+              ? path === l.href
+              : path === l.href || path.startsWith(`${l.href}/`);
             return (
-              <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined}>
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={active ? "page" : undefined}
+              >
                 {l.label}
               </Link>
             );
@@ -30,7 +37,10 @@ export default function AdminNav({ name }: { name: string }) {
         </nav>
         <span className="admin-spacer" />
         <span className="admin-who">{name}</span>
-        <Link href="/today" className="admin-back">Back to the app</Link>
+        <Link href="/today" className="admin-back">
+          Back to the app
+        </Link>
+        <SignOutButton className="admin-logout" />
       </div>
     </header>
   );

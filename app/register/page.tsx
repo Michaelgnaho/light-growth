@@ -28,10 +28,20 @@ export default function RegisterPage() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [voiceOn, setVoiceOn] = useState(false);
+  const [whatsapp, setWhatsapp] = useState<string | null>(null);
   useEffect(() => {
-    createClient()
+    const supabase = createClient();
+    supabase
       .rpc("voice_notes_enabled")
       .then(({ data }) => setVoiceOn(data === true));
+    supabase
+      .rpc("community_links")
+      .then(({ data }) =>
+        setWhatsapp(
+          (data as { whatsapp_group_url: string | null } | null)
+            ?.whatsapp_group_url ?? null,
+        ),
+      );
   }, []);
   const consentList = CONSENTS.filter(
     (c) => c.key !== "voice_sharing" || voiceOn,
@@ -104,6 +114,27 @@ export default function RegisterPage() {
           We sent you a link to verify your address. Open it to finish signing
           up and start your first day.
         </p>
+        {whatsapp && (
+          <section className="card stack">
+            <h2>Join our WhatsApp group</h2>
+            <p className="muted">
+              While you wait, meet the community and get announcements.
+            </p>
+            <a
+              className="btn btn-gold block"
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                textAlign: "center",
+                lineHeight: "28px",
+                textDecoration: "none",
+              }}
+            >
+              Join the WhatsApp group
+            </a>
+          </section>
+        )}
         <Link href="/login">Back to log in</Link>
       </main>
     );

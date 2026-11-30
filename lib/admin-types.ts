@@ -25,7 +25,7 @@ export interface TaskRow {
   level: number;
   title: string;
   is_oral: boolean;
-  recurrence: "daily" | "biweekly";
+  recurrence: "once" | "daily" | "weekly" | "biweekly";
   start_date: string;
   end_date: string | null;
   sort_order: number;
