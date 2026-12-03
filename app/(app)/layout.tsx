@@ -21,6 +21,7 @@ export default async function AppLayout({
     .select("*")
     .eq("id", user.id)
     .single<Profile>();
+  const { data: voiceOn } = await supabase.rpc("voice_notes_enabled");
 
   if (!profile || profile.status !== "active") {
     const status = profile?.status ?? "pending";
@@ -76,6 +77,7 @@ export default async function AppLayout({
         {children}
       </main>
       <TabBar
+        showReflections={voiceOn === true}
         showAdmin={profile.roles.includes("admin")}
         showMentor={profile.roles.includes("mentor")}
       />
