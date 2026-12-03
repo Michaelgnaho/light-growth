@@ -106,10 +106,10 @@ export default async function TodayPage() {
     supabase.rpc("voice_notes_enabled"),
     supabase
       .from("written_reports")
-      .select("body, shared")
+      .select("body")
       .eq("user_id", user.id)
       .eq("day_date", day.day_date)
-      .maybeSingle<{ body: string; shared: boolean }>(),
+      .maybeSingle<{ body: string }>(),
   ]);
 
   return (
@@ -133,7 +133,6 @@ export default async function TodayPage() {
         maxBytes={settings.voice_max_bytes}
         voiceEnabled={voiceRes.data === true}
         writtenReport={writtenRes.data?.body ?? null}
-        writtenShared={writtenRes.data?.shared ?? false}
       />
       <p className="muted">
         <Link href="/resources">My Resources</Link> ·{" "}
