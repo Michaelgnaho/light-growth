@@ -4,8 +4,20 @@ import { useRouter } from "next/navigation";
 import VoiceRecorder from "@/components/VoiceRecorder";
 import WrittenReport from "@/components/WrittenReport";
 import { createClient } from "@/lib/supabase/client";
-import { bandFor, formatHours, gradeClass, gradeFor, statusLabel } from "@/lib/scoring";
-import type { DailyTask, MemberDay, OverrideInfo, ReportStatus, TaskReport } from "@/lib/types";
+import {
+  bandFor,
+  formatHours,
+  gradeClass,
+  gradeFor,
+  statusLabel,
+} from "@/lib/scoring";
+import type {
+  DailyTask,
+  MemberDay,
+  OverrideInfo,
+  ReportStatus,
+  TaskReport,
+} from "@/lib/types";
 
 interface Props {
   userId: string;
@@ -20,13 +32,25 @@ interface Props {
   maxBytes: number;
   voiceEnabled: boolean;
   writtenReport: string | null;
-  writtenShared: boolean;
 }
 
 const STATUSES: ReportStatus[] = ["done", "partial", "not_done"];
 const THREE_HOURS = 3 * 3600 * 1000;
 
-export default function TodayClient({ userId, day, tasks, reports, overrides, score, weekAvg, history, maxSeconds, maxBytes, voiceEnabled, writtenReport, writtenShared }: Props) {
+export default function TodayClient({
+  userId,
+  day,
+  tasks,
+  reports,
+  overrides,
+  score,
+  weekAvg,
+  history,
+  maxSeconds,
+  maxBytes,
+  voiceEnabled,
+  writtenReport,
+}: Props) {
   const router = useRouter();
   const [now, setNow] = useState(() => Date.now());
   const [pending, setPending] = useState<Record<string, ReportStatus>>({});
@@ -49,15 +73,23 @@ export default function TodayClient({ userId, day, tasks, reports, overrides, sc
   }, [msLeft, day.closed_at, router]);
   useEffect(() => setPending({}), [reports]);
 
-  const reportOf = useCallback((id: string) => reports.find((r) => r.daily_task_id === id), [reports]);
+  const reportOf = useCallback(
+    (id: string) => reports.find((r) => r.daily_task_id === id),
+    [reports],
+  );
   const statusOf = (id: string): ReportStatus | null =>
     pending[id] ?? reportOf(id)?.status ?? (expired ? "not_done" : null);
-  const remaining = tasks.filter((t) => !pending[t.id] && !reportOf(t.id)).length;
+  const remaining = tasks.filter(
+    (t) => !pending[t.id] && !reportOf(t.id),
+  ).length;
 
   async function report(taskId: string, status: ReportStatus) {
     setError(null);
     setPending((p) => ({ ...p, [taskId]: status }));
-    const { error } = await createClient().rpc("submit_report", { p_daily_task_id: taskId, p_status: status });
+    const { error } = await createClient().rpc("submit_report", {
+      p_daily_task_id: taskId,
+      p_status: status,
+    });
     if (error) {
       setPending((p) => {
         const { [taskId]: _drop, ...rest } = p;
@@ -74,24 +106,35 @@ export default function TodayClient({ userId, day, tasks, reports, overrides, sc
     <div className="stack">
       <div className="card row between">
         <div>
-          <div className="score">{score == null ? "–" : `${Math.round(score)}%`}</div>
+          <div className="score">
+            {score == null ? "–" : `${Math.round(score)}%`}
+          </div>
           <div className="muted">Today · band {bandFor(score)}%</div>
         </div>
         <div style={{ textAlign: "right" }}>
           {grade && <div className={gradeClass[grade]}>{grade}</div>}
-          <div className="muted">Weekly average {weekAvg == null ? "–" : `${Math.round(weekAvg)}%`}</div>
+          <div className="muted">
+            Weekly average {weekAvg == null ? "–" : `${Math.round(weekAvg)}%`}
+          </div>
         </div>
       </div>
 
       <div className="banner" role="status">
-        {expired ? "Reporting for today is closed." : `Time left to report: ${formatHours(msLeft)}`}
+        {expired
+          ? "Reporting for today is closed."
+          : `Time left to report: ${formatHours(msLeft)}`}
       </div>
       {!expired && remaining > 0 && msLeft <= THREE_HOURS && (
         <div className="banner error" role="alert">
-          {remaining} task{remaining > 1 ? "s" : ""} still unreported. Report before time runs out, or they will count as Not done.
+          {remaining} task{remaining > 1 ? "s" : ""} still unreported. Report
+          before time runs out, or they will count as Not done.
         </div>
       )}
-      {error && <div className="banner error" role="alert">{error}</div>}
+      {error && (
+        <div className="banner error" role="alert">
+          {error}
+        </div>
+      )}
 
       {tasks.map((t) => {
         const r = reportOf(t.id);
@@ -102,18 +145,24 @@ export default function TodayClient({ userId, day, tasks, reports, overrides, sc
           <section key={t.id} className="card">
             <div className="row between" style={{ alignItems: "flex-start" }}>
               <h3>{t.title}</h3>
-              <span className={`badge ${st ?? ""}`}>{st ? statusLabel[st] : "Not reported"}</span>
+              <span className={`badge ${st ?? ""}`}>
+                {st ? statusLabel[st] : "Not reported"}
+              </span>
             </div>
             {ov && (
               <div className="banner" style={{ marginTop: ".5rem" }}>
-                Changed by your mentor from {ov.from_status ? statusLabel[ov.from_status] : "Not reported"} to {statusLabel[ov.to_status]}.
+                Changed by your mentor from{" "}
+                {ov.from_status ? statusLabel[ov.from_status] : "Not reported"}{" "}
+                to {statusLabel[ov.to_status]}.
                 <div className="muted">Reason: {ov.reason}</div>
               </div>
             )}
             {t.is_oral && voiceEnabled ? (
               r ? (
                 <p className="muted" style={{ marginTop: ".5rem" }}>
-                  {r.source === "voice_note" ? "Voice note submitted. It will be shared in Reflections." : "Reported."}
+                  {r.source === "voice_note"
+                    ? "Voice note submitted. It will be shared in Reflections."
+                    : "Reported."}
                 </p>
               ) : expired ? null : (
                 <VoiceRecorder
@@ -134,7 +183,11 @@ export default function TodayClient({ userId, day, tasks, reports, overrides, sc
                     : "This oral task is reported by writing your report below. Submitting it counts as Done."}
               </p>
             ) : (
-              <div className="seg" role="group" aria-label={`Report: ${t.title}`}>
+              <div
+                className="seg"
+                role="group"
+                aria-label={`Report: ${t.title}`}
+              >
                 {STATUSES.map((s) => (
                   <button
                     key={s}
@@ -155,7 +208,6 @@ export default function TodayClient({ userId, day, tasks, reports, overrides, sc
       <WrittenReport
         dayDate={day.day_date}
         saved={writtenReport}
-        savedShared={writtenShared}
         locked={expired}
         completesOralTask={!voiceEnabled && tasks.some((t) => t.is_oral)}
       />
