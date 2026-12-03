@@ -71,7 +71,7 @@ export const ABOUT_DEFAULTS: AboutContent = {
   heading: "Meet Pst. Kiah",
   tagline: "The heart behind Light Growth Academy",
   photo_url: "",
-  body: "Pst. Kiah leads Light Growth Academy, a spiritual growth community that grew out of a Bible reading community.\n\nHis story, his calling, his ministry journey and the vision for the Academy will be shared on this page soon.",
+  body: "Pst. Kiah leads Light Growth Academy, a spiritual growth community that grew out of a Bible reading community.",
   quote: "",
   quote_by: "",
   video_url: "",
@@ -158,17 +158,23 @@ export function merge<T extends object>(defaults: T, stored: unknown): T {
   const out = { ...defaults } as Record<string, unknown>;
   if (stored && typeof stored === "object") {
     for (const [k, v] of Object.entries(stored as Record<string, unknown>)) {
-      if (k in defaults && typeof v === typeof (defaults as Record<string, unknown>)[k] && v !== "") out[k] = v;
+      if (
+        k in defaults &&
+        typeof v === typeof (defaults as Record<string, unknown>)[k] &&
+        v !== ""
+      )
+        out[k] = v;
     }
   }
   return out as T;
 }
 
-
 export function coverUrl(path: string | null): string | null {
   if (!path) return null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  return base ? `${base}/storage/v1/object/public/resource-covers/${path.split("/").map(encodeURIComponent).join("/")}` : null;
+  return base
+    ? `${base}/storage/v1/object/public/resource-covers/${path.split("/").map(encodeURIComponent).join("/")}`
+    : null;
 }
 
 /** Only http(s) links are ever rendered as links. */
@@ -176,7 +182,9 @@ export function safeUrl(value: string | null | undefined): string | null {
   if (!value) return null;
   try {
     const u = new URL(value.trim());
-    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
+    return u.protocol === "https:" || u.protocol === "http:"
+      ? u.toString()
+      : null;
   } catch {
     return null;
   }
@@ -191,13 +199,18 @@ export function embedUrl(value: string | null | undefined): string | null {
   let id: string | null = null;
   if (host === "youtu.be") id = u.pathname.slice(1);
   else if (host === "youtube.com" || host === "m.youtube.com") {
-    id = u.searchParams.get("v") ?? (u.pathname.startsWith("/embed/") || u.pathname.startsWith("/shorts/") ? u.pathname.split("/")[2] : null);
+    id =
+      u.searchParams.get("v") ??
+      (u.pathname.startsWith("/embed/") || u.pathname.startsWith("/shorts/")
+        ? u.pathname.split("/")[2]
+        : null);
   }
-  if (id && /^[\w-]{6,20}$/.test(id)) return `https://www.youtube-nocookie.com/embed/${id}`;
+  if (id && /^[\w-]{6,20}$/.test(id))
+    return `https://www.youtube-nocookie.com/embed/${id}`;
   if (host === "vimeo.com") {
     const vid = u.pathname.split("/").filter(Boolean)[0];
-    if (vid && /^\d+$/.test(vid)) return `https://player.vimeo.com/video/${vid}`;
+    if (vid && /^\d+$/.test(vid))
+      return `https://player.vimeo.com/video/${vid}`;
   }
   return null;
 }
-
