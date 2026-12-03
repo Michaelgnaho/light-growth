@@ -206,7 +206,16 @@ export default function RegisterPage() {
         </label>
         {consentList.map((c) => (
           <label key={c.key} className="check">
-            <input type="checkbox" name={c.key} /> <span>{c.label}</span>
+            <input type="checkbox" name={c.key} />{" "}
+            <span>
+              {c.label}
+              {c.key === "terms_privacy" && (
+                <>
+                  {" "}
+                  (<Link href="/terms" target="_blank">Terms</Link> · <Link href="/privacy" target="_blank">Privacy</Link>)
+                </>
+              )}
+            </span>
           </label>
         ))}
         {error && (

@@ -174,3 +174,22 @@ In **Admin, Settings, Joining the Academy** paste the group's invite link. Peopl
 ## Not built yet
 
 Mentor area, My Progress, public About and Resources pages, legal pages, and sending reminders by WhatsApp (the queue rows exist, but only email is sent).
+
+## Added in December 2026
+
+Run `npm run db:push` to apply `20261202000011_written_reports.sql`.
+
+- **Written report.** On Today, every member can write a report for the day (10 to 5000 characters, editable until the deadline). While voice notes are off, submitting it is how the oral task is completed (counts as Done); the Done / Partial / Not done buttons no longer apply to oral tasks. Only the member, their mentor and admins can read it; buddies cannot.
+- **Mentor area** (`/mentor`, tab shown to users with the `mentor` role; mentors log in straight to it). Mentees with today's score, weekly grade and missed-day streak, alerts, the latest written reports, per-mentee page (`/mentor/<id>`) with the day's task reports, override with compulsory reason, and extra time. The "also show other members' scores" switch lives on the same page.
+- **Public site** (spec 4.1, 4.4, 4.5, 4.6): full homepage, `/meet-pst-kiah`, `/resources` (book cards with search and categories, PDF downloads counted per item and public or members-only, sermon links opening in a new tab), `/privacy`, `/terms`, shared header and footer.
+- **Admin > Content and Resources.** Edit homepage text, levels, Meet Pst. Kiah (photo, story, quote, video, gallery), contact and social links, Privacy and Terms; upload books and covers, add sermon links, reorder, hide, delete, check sermon links. Downloads need `SUPABASE_SERVICE_ROLE_KEY` in Vercel (already used for emails).
+- **Install on this device** button on the homepage, login page and Reminders page (browser install dialog on Android and desktop; Share, Add to Home Screen steps on iPhone).
+- The default Privacy and Terms text is a starting template. Have a qualified person review it before launch.
+
+## Buddies and Reflections (3 Dec 2026)
+
+Run `npm run db:push` for `20261203000012_buddies_and_reflections.sql`.
+
+- **Buddies are mutual and locked.** Pairing A with B pairs B with A. Neither can be paired with anyone else until an admin removes the pairing (Members > the person > Buddy > No buddy). The database refuses a second pairing and says why.
+- **Buddy updates.** A buddy gets an email when their buddy reports a task or writes their report, and the My buddy screen shows today's tasks, the last 7 days, whether a report was written, and a missed-day warning. Buddies still cannot read each other's report text.
+- **Reflections are public** at `/reflections`, readable without logging in. Members choose to share a written report with a tick box on Today (off by default); only their first name and level are shown. Admins can hide any reflection under Admin > Reflections.

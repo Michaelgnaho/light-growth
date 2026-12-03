@@ -9,6 +9,9 @@ const LINKS = [
   { href: "/admin/tasks", label: "Tasks" },
   { href: "/admin/extensions", label: "Extra time" },
   { href: "/admin/reviews", label: "Level reviews" },
+  { href: "/admin/reflections", label: "Reflections" },
+  { href: "/admin/content", label: "Content" },
+  { href: "/admin/resources", label: "Resources" },
   { href: "/admin/settings", label: "Settings" },
   { href: "/admin/audit", label: "Activity log" },
 ];

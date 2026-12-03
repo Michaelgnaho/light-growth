@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import InstallButton from "@/components/InstallButton";
 import SignOutButton from "@/components/SignOutButton";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
@@ -141,6 +142,13 @@ export default function RemindersForm({ profile }: { profile: Profile }) {
           </div>
         )}
       </div>
+      <section className="card stack" aria-labelledby="install-title">
+        <h2 id="install-title">Install on this device</h2>
+        <p className="muted">
+          Add Light Growth Academy to your home screen so your tasks and reminders are one tap away.
+        </p>
+        <InstallButton showInstalled fullWidth />
+      </section>
       <SignOutButton />
     </div>
   );

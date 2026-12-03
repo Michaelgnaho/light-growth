@@ -6,7 +6,11 @@ import "./admin.css";
 
 export const metadata = { title: { default: "Admin", template: "%s · Admin" } };
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -24,7 +28,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     return (
       <main className="page narrow stack">
         <h1>Admins only</h1>
-        <p>This area is for Academy admins. If you should have access, ask an existing admin to add the admin role to your account.</p>
+        <p>
+          This area is for Academy admins. If you should have access, ask an
+          existing admin to add the admin role to your account.
+        </p>
         <Link href="/today">Back to the app</Link>
       </main>
     );

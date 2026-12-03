@@ -7,6 +7,7 @@ const LINKS: Record<string, { path: string; label: string }> = {
   tasks_released: { path: "/today", label: "Open today's tasks" },
   reminder: { path: "/today", label: "Report my tasks" },
   buddy_report: { path: "/buddy", label: "See my buddy" },
+  buddy_written_report: { path: "/buddy", label: "See my buddy" },
   mentor_all_done: { path: "/today", label: "Open the app" },
   missed_day: { path: "/today", label: "Open the app" },
   red_alert: { path: "/admin", label: "Open the admin area" },

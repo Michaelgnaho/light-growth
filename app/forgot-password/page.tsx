@@ -24,8 +24,15 @@ export default function ForgotPassword() {
         <p>If that email is registered, a reset link is on its way.</p>
       ) : (
         <form className="card stack" onSubmit={onSubmit}>
-          <label className="field"><span>Email</span><input name="email" type="email" required /></label>
-          {error && <div className="banner error" role="alert">{error}</div>}
+          <label className="field">
+            <span>Email</span>
+            <input name="email" type="email" required />
+          </label>
+          {error && (
+            <div className="banner error" role="alert">
+              {error}
+            </div>
+          )}
           <button className="btn btn-primary block">Send reset link</button>
         </form>
       )}

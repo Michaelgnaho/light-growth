@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Pages that need a signed-in user. Authorisation itself is enforced by RLS and the database functions.
-const PROTECTED = ["/today", "/buddy", "/reflections", "/reminders", "/admin"];
+const PROTECTED = ["/today", "/buddy", "/reminders", "/mentor", "/admin"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

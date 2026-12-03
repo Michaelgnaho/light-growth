@@ -90,3 +90,34 @@ input[type="text"], input[type="email"], input[type="password"], input[type="tel
 .rec-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--danger); margin-right: .4rem; animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+
+/* Install on this device */
+.install-btn { display: inline-block; max-width: 100%; }
+.install-btn.full, .install-btn.full .install-trigger { display: block; width: 100%; }
+.install-trigger { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; cursor: pointer; font: inherit; }
+.install-help { margin-top: .6rem; padding: .75rem .9rem; border-radius: 10px; background: var(--surface-2); color: var(--text); font-size: .92rem; text-align: left; max-width: 34rem; }
+.install-help ol { margin: 0; padding-left: 1.2rem; }
+.install-help li + li { margin-top: .3rem; }
+.install-help p { margin: 0; }
+.install-note { margin: .5rem 0 0; font-size: .9rem; color: var(--green-leaf); }
+
+/* Written report */
+.report-box { width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .8rem; min-height: 9rem; resize: vertical; line-height: 1.5; }
+.report-box:disabled { opacity: .7; }
+.report-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; margin: 0; }
+
+/* Mentor area */
+.date-input, input[type="date"] { width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .8rem; min-height: 44px; }
+.chips { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .25rem; -webkit-overflow-scrolling: touch; }
+.chips .pill { white-space: nowrap; flex: none; }
+.pill { display: inline-block; padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; color: var(--text); background: var(--surface); font-size: .9rem; }
+.pill[aria-current="true"] { background: var(--green-deep); border-color: var(--green-deep); color: #fff; }
+.badge.red { background: var(--danger); color: #fff; }
+.badge.warn { background: var(--gold); color: #1c1a10; }
+.snippet { margin: .5rem 0 0; padding: .6rem .75rem; border-left: 3px solid var(--green-leaf); background: var(--surface-2); border-radius: 0 10px 10px 0; font-size: .92rem; overflow-wrap: anywhere; }
+details.report > summary { cursor: pointer; list-style: none; }
+details.report > summary::-webkit-details-marker { display: none; }
+details.report[open] .snippet { display: none; }
+.tabbar.many a { font-size: .75rem; padding-left: .1rem; padding-right: .1rem; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

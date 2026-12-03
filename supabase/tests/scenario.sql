@@ -40,7 +40,7 @@ end $$;
 
 -- ---------------------------------------------------------------- 1. signup + approval
 -- Release time two hours ago in the community time zone, so a day is open right now.
-update public.settings set community_tz = 'UTC',
+update public.settings set approval_mode = 'manual', community_tz = 'UTC',
   release_time = (date_trunc('minute', now() at time zone 'UTC') - interval '2 hours')::time;
 
 insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at) values
@@ -80,7 +80,16 @@ end $$;
 do $$ declare t_oral uuid; begin
   assert public.voice_notes_enabled() = false, 'voice notes are off by default';
   select id into t_oral from public.daily_tasks where is_oral;
-  perform public.submit_report(t_oral, 'partial');   -- oral tasks use the normal buttons while voice is off
+  -- oral tasks are no longer reported with the buttons; the written report completes them
+  begin perform public.submit_report(t_oral, 'partial'); raise exception 'EXPECTED FAILURE';
+  exception when sqlstate 'P0001' then if sqlerrm = 'EXPECTED FAILURE' then raise; end if; end;
+  begin perform public.submit_written_report((select max(day_date) from public.member_days), 'too short'); raise exception 'EXPECTED FAILURE';
+  exception when sqlstate 'P0001' then if sqlerrm = 'EXPECTED FAILURE' then raise; end if; end;
+  perform public.submit_written_report((select max(day_date) from public.member_days), 'Prayed for forty minutes and read Psalm 23.');
+  assert (select status from public.task_reports where daily_task_id = t_oral and user_id = 'aaaaaaaa-0000-0000-0000-000000000004') = 'done',
+    'a written report marks the oral task Done while voice notes are off';
+  perform public.submit_written_report((select max(day_date) from public.member_days), 'Prayed for forty-five minutes and read Psalm 23 twice.');
+  assert (select count(*) from public.written_reports) = 1, 'editing a written report does not create a second one';
   begin perform public.submit_voice_report(t_oral, 'aaaaaaaa-0000-0000-0000-000000000004/x.webm', 'audio/webm', 30, 1000);
         raise exception 'EXPECTED FAILURE';
   exception when sqlstate 'P0001' then if sqlerrm = 'EXPECTED FAILURE' then raise; end if; end;
@@ -240,6 +249,31 @@ end $$;
 :as_mentor
 do $$ begin
   begin perform public.approve_member('aaaaaaaa-0000-0000-0000-000000000005'); raise exception 'EXPECTED FAILURE';
+  exception when sqlstate '42501' then null; end;
+end $$;
+
+-- written reports: own text, the member's mentor and admins only. Never a buddy, never another member.
+:as_daniel
+do $$ begin assert (select count(*) from public.written_reports) = 1, 'a member reads their own written report'; end $$;
+:as_grace
+do $$ begin assert (select count(*) from public.written_reports) = 0, 'a buddy cannot read the written report'; end $$;
+:as_ruth
+do $$ begin assert (select count(*) from public.written_reports) = 0, 'another member cannot read it'; end $$;
+:as_mentor
+do $$ begin assert (select count(*) from public.written_reports) = 1, 'the mentor reads their mentee''s written report'; end $$;
+:as_admin
+do $$ begin assert (select count(*) from public.written_reports) = 1, 'admins read written reports'; end $$;
+:as_pg
+update public.member_days set closed_at = now(), deadline_at = now() - interval '1 hour'
+ where user_id = 'aaaaaaaa-0000-0000-0000-000000000004';
+:as_daniel
+do $$ begin
+  -- once the day has closed the report can no longer be written or changed
+  begin perform public.submit_written_report((select max(day_date) from public.member_days where user_id = 'aaaaaaaa-0000-0000-0000-000000000004'), 'Trying to write this after the deadline.');
+        raise exception 'EXPECTED FAILURE';
+  exception when sqlstate 'P0001' then if sqlerrm = 'EXPECTED FAILURE' then raise; end if; end;
+  begin insert into public.written_reports (user_id, day_date, body) values ('aaaaaaaa-0000-0000-0000-000000000004', current_date, 'direct insert is not allowed');
+        raise exception 'EXPECTED FAILURE';
   exception when sqlstate '42501' then null; end;
 end $$;
 

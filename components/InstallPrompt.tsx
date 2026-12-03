@@ -1,30 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useInstall } from "@/lib/install";
 
-interface InstallEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
-
+/** The banner at the top of the member screens. The same install logic as InstallButton, with "Not now". */
 export default function InstallPrompt() {
-  const [evt, setEvt] = useState<InstallEvent | null>(null);
-  const [ios, setIos] = useState(false);
+  const { ready, canPrompt, standalone, platform, install } = useInstall();
   const [hidden, setHidden] = useState(true);
 
   useEffect(() => {
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as unknown as { standalone?: boolean }).standalone === true;
-    if (standalone || localStorage.getItem("lga-install-dismissed")) return;
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    setIos(isIos);
-    setHidden(false);
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setEvt(e as InstallEvent);
-    };
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+    setHidden(!!localStorage.getItem("lga-install-dismissed"));
   }, []);
 
   function dismiss() {
@@ -32,24 +16,23 @@ export default function InstallPrompt() {
     setHidden(true);
   }
 
-  if (hidden || (!evt && !ios)) return null;
+  const ios = platform === "ios";
+  if (!ready || hidden || standalone || (!canPrompt && !ios)) return null;
   return (
     <div className="banner install">
       <div>
         <strong>Install the app</strong>
         <div className="muted">
-          {evt ? "Add Light Growth Academy to your home screen." : "Tap Share, then “Add to Home Screen”."}
+          {canPrompt ? "Add Light Growth Academy to your home screen." : "Tap Share, then “Add to Home Screen”."}
         </div>
       </div>
       <div className="row">
-        {evt && (
+        {canPrompt && (
           <button
             className="btn btn-primary small"
             onClick={async () => {
-              await evt.prompt();
-              await evt.userChoice;
-              setEvt(null);
-              dismiss();
+              const r = await install();
+              if (r === "accepted") dismiss();
             }}
           >
             Install

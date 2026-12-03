@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import VoiceRecorder from "@/components/VoiceRecorder";
+import WrittenReport from "@/components/WrittenReport";
 import { createClient } from "@/lib/supabase/client";
 import { bandFor, formatHours, gradeClass, gradeFor, statusLabel } from "@/lib/scoring";
 import type { DailyTask, MemberDay, OverrideInfo, ReportStatus, TaskReport } from "@/lib/types";
@@ -18,12 +19,14 @@ interface Props {
   maxSeconds: number;
   maxBytes: number;
   voiceEnabled: boolean;
+  writtenReport: string | null;
+  writtenShared: boolean;
 }
 
 const STATUSES: ReportStatus[] = ["done", "partial", "not_done"];
 const THREE_HOURS = 3 * 3600 * 1000;
 
-export default function TodayClient({ userId, day, tasks, reports, overrides, score, weekAvg, history, maxSeconds, maxBytes, voiceEnabled }: Props) {
+export default function TodayClient({ userId, day, tasks, reports, overrides, score, weekAvg, history, maxSeconds, maxBytes, voiceEnabled, writtenReport, writtenShared }: Props) {
   const router = useRouter();
   const [now, setNow] = useState(() => Date.now());
   const [pending, setPending] = useState<Record<string, ReportStatus>>({});
@@ -122,6 +125,14 @@ export default function TodayClient({ userId, day, tasks, reports, overrides, sc
                   onSubmitted={() => router.refresh()}
                 />
               )
+            ) : t.is_oral ? (
+              <p className="muted" style={{ marginTop: ".5rem" }}>
+                {r
+                  ? "Reported through your written report."
+                  : expired
+                    ? null
+                    : "This oral task is reported by writing your report below. Submitting it counts as Done."}
+              </p>
             ) : (
               <div className="seg" role="group" aria-label={`Report: ${t.title}`}>
                 {STATUSES.map((s) => (
@@ -140,6 +151,14 @@ export default function TodayClient({ userId, day, tasks, reports, overrides, sc
           </section>
         );
       })}
+
+      <WrittenReport
+        dayDate={day.day_date}
+        saved={writtenReport}
+        savedShared={writtenShared}
+        locked={expired}
+        completesOralTask={!voiceEnabled && tasks.some((t) => t.is_oral)}
+      />
 
       <h2>Previous days</h2>
       <div className="card muted">
