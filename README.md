@@ -197,6 +197,11 @@ Tasks are released at the time set in Admin, Settings in **each member's own tim
 
 In **Admin, Tasks** each task can carry a link (a Bible reading, a YouTube video, any web page) and an optional button text. Members see it as a button on the task. When adding several tasks at once you can give one task its own link by typing it after a `|` on the same line.
 
+## Level reviews and removing members
+
+* **Admin, Level reviews** lists every review (they are prepared automatically on the review day set in Settings, or by hand with "Prepare review"). Open one to promote or decline members one by one, in groups, or all at once. This page was missing before and the menu link showed "page could not be found".
+* **Admin, Members, open a person, Remove member** deletes a person for good: their login, reports, scores, reflections, voice recordings, chat messages and settings. Suspend is still there for a temporary block. You cannot remove yourself or the last admin. It is recorded in the Activity log (name only). Run `npm run db:push` for migration `20261206000015`.
+
 ## Not built yet
 
 Mentor area, My Progress, public About and Resources pages, legal pages, and sending reminders by WhatsApp (the queue rows exist, but only email is sent).

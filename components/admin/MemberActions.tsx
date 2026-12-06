@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { localNow, sameCountry } from "@/lib/admin";
 import { LEVEL_NAMES, type Person, type Role } from "@/lib/admin-types";
@@ -479,6 +480,85 @@ function PairingForm({
   );
 }
 
+function RemoveForm({ person, isSelf }: { person: Person; isSelf: boolean }) {
+  const router = useRouter();
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  );
+
+  async function remove() {
+    if (
+      !window.confirm(
+        `Remove ${person.full_name} permanently? This cannot be undone.`,
+      )
+    )
+      return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/members/${person.id}`, {
+        method: "DELETE",
+      });
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setNotice({
+          ok: false,
+          text: json.error ?? "The person could not be removed.",
+        });
+        setBusy(false);
+        return;
+      }
+      router.push("/admin/members");
+      router.refresh();
+    } catch {
+      setNotice({
+        ok: false,
+        text: "You seem to be offline. Please try again.",
+      });
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card stack">
+      <h2>Remove member</h2>
+      <p className="muted">
+        Suspending only blocks the person from the app, and you can undo it.{" "}
+        <strong>Removing is permanent.</strong> It deletes their login and all
+        of their information: reports, scores, reflections, voice recordings,
+        chat messages and settings. If they have a buddy, their buddy is left
+        without one so you can pair them again. Use it when someone asks to be
+        deleted, or for sign-ups you do not want to keep.
+      </p>
+      <label className="field">
+        <span>Type REMOVE to confirm</span>
+        <input
+          type="text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          autoComplete="off"
+          disabled={isSelf}
+        />
+      </label>
+      <div className="row">
+        <button
+          className="btn danger-solid"
+          disabled={busy || isSelf || text !== "REMOVE"}
+          onClick={remove}
+        >
+          {busy
+            ? "Removing…"
+            : `Remove ${person.full_name.split(" ")[0]} permanently`}
+        </button>
+      </div>
+      {isSelf && <p className="help">You cannot remove your own account.</p>}
+      <NoticeBanner notice={notice} />
+    </section>
+  );
+}
+
 export default function MemberActions({ person, people, isSelf }: Props) {
   const others = people.filter(
     (p) => p.id !== person.id && p.status === "active",
@@ -508,6 +588,7 @@ export default function MemberActions({ person, people, isSelf }: Props) {
           />
         )}
       </div>
+      <RemoveForm person={person} isSelf={isSelf} />
     </div>
   );
 }
