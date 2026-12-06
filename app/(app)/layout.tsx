@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import InstallPrompt from "@/components/InstallPrompt";
+import PushPrompt from "@/components/PushPrompt";
 import SignOutButton from "@/components/SignOutButton";
 import TabBar from "@/components/TabBar";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +23,7 @@ export default async function AppLayout({
     .eq("id", user.id)
     .single<Profile>();
   const { data: voiceOn } = await supabase.rpc("voice_notes_enabled");
+  const { data: unread } = await supabase.rpc("buddy_unread_count");
 
   if (!profile || profile.status !== "active") {
     const status = profile?.status ?? "pending";
@@ -74,12 +76,14 @@ export default async function AppLayout({
     <>
       <main className="page stack">
         <InstallPrompt />
+        <PushPrompt />
         {children}
       </main>
       <TabBar
         showReflections={voiceOn === true}
         showAdmin={profile.roles.includes("admin")}
         showMentor={profile.roles.includes("mentor")}
+        unread={typeof unread === "number" ? unread : 0}
       />
     </>
   );

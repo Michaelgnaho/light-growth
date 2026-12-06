@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import VoiceRecorder from "@/components/VoiceRecorder";
 import WrittenReport from "@/components/WrittenReport";
 import { createClient } from "@/lib/supabase/client";
+import { linkKind, safeUrl } from "@/lib/task-links";
 import {
   bandFor,
   formatHours,
@@ -35,6 +36,40 @@ interface Props {
 }
 
 const STATUSES: ReportStatus[] = ["done", "partial", "not_done"];
+
+/** A Bible reading, a YouTube video or any page the admin attached to the task. */
+function TaskLink({
+  url,
+  label,
+}: {
+  url: string | null;
+  label: string | null;
+}) {
+  const href = safeUrl(url);
+  if (!href) return null;
+  const kind = linkKind(href);
+  const text =
+    label?.trim() ||
+    (kind === "video"
+      ? "Watch the video"
+      : kind === "bible"
+        ? "Read the passage"
+        : "Open the link");
+  return (
+    <p style={{ marginTop: ".5rem" }}>
+      <a
+        className="btn small"
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{ textDecoration: "none" }}
+      >
+        {kind === "video" ? "▶ " : kind === "bible" ? "📖 " : "↗ "}
+        {text}
+      </a>
+    </p>
+  );
+}
 const THREE_HOURS = 3 * 3600 * 1000;
 
 export default function TodayClient({
@@ -149,6 +184,7 @@ export default function TodayClient({
                 {st ? statusLabel[st] : "Not reported"}
               </span>
             </div>
+            <TaskLink url={t.link_url} label={t.link_label} />
             {ov && (
               <div className="banner" style={{ marginTop: ".5rem" }}>
                 Changed by your mentor from{" "}

@@ -15,6 +15,10 @@ export interface Profile {
   notify_mentor: boolean;
   notify_tasks: boolean;
   time_zone: string;
+  notify_push: boolean;
+  share_phone_with_buddy: boolean;
+  phone: string | null;
+  country: string | null;
 }
 
 export interface MemberDay {
@@ -32,6 +36,8 @@ export interface DailyTask {
   title: string;
   is_oral: boolean;
   sort_order: number;
+  link_url: string | null;
+  link_label: string | null;
 }
 
 export interface TaskReport {

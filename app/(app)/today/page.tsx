@@ -78,7 +78,7 @@ export default async function TodayPage() {
   ] = await Promise.all([
     supabase
       .from("daily_tasks")
-      .select("id, title, is_oral, sort_order")
+      .select("id, title, is_oral, sort_order, link_url, link_label")
       .eq("day_date", day.day_date)
       .eq("level", day.level)
       .order("sort_order"),

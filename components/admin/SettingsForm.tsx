@@ -98,7 +98,7 @@ export default function SettingsForm({ initial }: { initial: SettingsRow }) {
         <h2>The daily rhythm</h2>
         <div className="grid-form">
           <label className="field">
-            <span>Community time zone</span>
+            <span>Community time zone (used for reviews and reports only)</span>
             <select
               value={s.community_tz}
               onChange={(e) => set("community_tz", e.target.value)}
@@ -111,7 +111,7 @@ export default function SettingsForm({ initial }: { initial: SettingsRow }) {
             </select>
           </label>
           <label className="field">
-            <span>Tasks are released at</span>
+            <span>Tasks are released at (each person's own morning)</span>
             <input
               type="time"
               value={s.release_time}
@@ -128,7 +128,9 @@ export default function SettingsForm({ initial }: { initial: SettingsRow }) {
           </label>
         </div>
         <p className="help">
-          Members have 24 hours from the release time to report. A new release
+          Every member gets their tasks at this time in their own time zone, so
+          someone in Canada gets them in their morning, not in the middle of
+          their night. They have 24 hours from then to report. A new release
           time applies to days that have not started yet.
         </p>
       </section>

@@ -171,6 +171,32 @@ When someone becomes active (approved by an admin, or automatically after they c
 
 In **Admin, Settings, Joining the Academy** paste the group's invite link. People waiting for approval (and people who have just registered) then see a Join the WhatsApp group button.
 
+## Push notifications
+
+Phones and computers get a notification when tasks are released, at reminder times, when a buddy reports or writes, and for the staff alerts (new member, level review, red alert). Each person turns it on for their own device under **Reminders**, and a small card on the main pages asks once. It works in Chrome, Edge, Firefox and Safari. **On an iPhone the app must first be added to the Home Screen** (iOS 16.4 or newer).
+
+To switch it on:
+
+1. Run `npm run db:push` (new migrations `20261205000013` and `20261205000014`).
+2. Make a key pair once, on your computer: `npx web-push generate-vapid-keys`.
+3. In Vercel add: `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (the public key), `VAPID_PRIVATE_KEY` (the private key, keep it secret) and `VAPID_SUBJECT` (`mailto:hello@lightgrowthacademy.com`). Redeploy. Do not change these keys later, or everyone has to turn notifications on again.
+4. The same once-a-minute dispatcher job that sends emails (see above) also sends the pushes. Nothing more to set up.
+
+## Buddies
+
+* Every member has one buddy, permanently. The pairing is mutual and only an admin can remove it (Members, open a person, **Remove pairing**). Pairing someone who already has a buddy is refused until the old pairing is removed.
+* The Members list shows each person's country, time zone and their local time right now. When pairing, people in the same country are listed first, and the admin is asked to confirm if the two are in different countries.
+* Buddies can message each other in the app (**My buddy, Message**). Messages arrive live, send a push notification, and can only be read by the two buddies (not by admins).
+* A member can choose to show their WhatsApp number to their buddy (**Reminders, Show my WhatsApp number to my buddy**, off by default). Their buddy then also sees a WhatsApp button.
+
+## Each person's own morning
+
+Tasks are released at the time set in Admin, Settings in **each member's own time zone** (their time zone is chosen when they register, and they can change it under Reminders). They have 24 hours from then to report. Someone in Toronto gets their tasks at 06:00 Toronto time, not at 06:00 Lagos time. The day's date and the tasks are the same for everyone; only the moment they appear differs.
+
+## Task links
+
+In **Admin, Tasks** each task can carry a link (a Bible reading, a YouTube video, any web page) and an optional button text. Members see it as a button on the task. When adding several tasks at once you can give one task its own link by typing it after a `|` on the same line.
+
 ## Not built yet
 
 Mentor area, My Progress, public About and Resources pages, legal pages, and sending reminders by WhatsApp (the queue rows exist, but only email is sent).

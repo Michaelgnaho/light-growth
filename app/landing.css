@@ -710,6 +710,25 @@
 .lp-prose li + li {
   margin-top: 0.3rem;
 }
+.lp-prose .lp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.lp-prose .lp-table th,
+.lp-prose .lp-table td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.lp-prose .lp-table thead th {
+  background: var(--surface-2);
+}
+.lp-prose .lp-table tbody th {
+  font-weight: 600;
+}
 .lp-prose a {
   color: var(--green-leaf);
   text-decoration: underline;

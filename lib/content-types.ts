@@ -1,3 +1,4 @@
+import { LEGAL_UPDATED, PRIVACY_BODY, TERMS_BODY } from "@/lib/legal-text";
 export interface HomeContent {
   headline: string;
   lead: string;
@@ -92,66 +93,14 @@ export const CONTACT_DEFAULTS: ContactContent = {
 
 export const PRIVACY_DEFAULTS: LegalContent = {
   title: "Privacy Policy",
-  updated: "",
-  body: `## Who we are
-Light Growth Academy ("the Academy", "we") is a spiritual growth community. This policy explains what personal information we collect through this website and app, why, and what your choices are.
-
-## What we collect
-- Your name, email address, WhatsApp or mobile number, country and time zone, and optionally your church or who invited you.
-- The reports you make on your daily tasks, your daily and weekly scores, your level, and the written reports you choose to write.
-- Technical information needed to keep the service secure and working.
-
-## Why this is sensitive
-Information about your spiritual practice reveals your religious belief, which the law treats as special category personal data. We only collect it with your clear consent, which you give when you register and can withdraw at any time.
-
-## Who can see it
-- **You** can see all of your own information.
-- **Your buddy** can see your daily and weekly scores and the status of each task. They cannot read your written reports.
-- **Your mentor** can see your scores, task reports and written reports, and can change a task report with a written reason that you will see.
-- **Admins** of the Academy can see and manage member information.
-We do not sell your information and we do not share it with advertisers.
-
-## How we use it
-To run the Academy: give you your daily tasks, work out scores and levels, send reminders and alerts by email, keep your buddy and mentor informed, and keep the service safe.
-
-## Where it is stored and for how long
-Your information is stored with our hosting and database providers, using encrypted connections and role-based access. We keep your records for as long as you are a member so your history stays complete. If you leave, ask us and we will delete or export your data.
-
-## Your rights
-You can ask to see, correct, export or delete your information, and you can withdraw any consent. Contact us using the details at the bottom of this page.
-
-## Cookies
-We use only the cookies needed to keep you signed in. We do not use advertising cookies.
-
-## Changes
-When this policy changes we will update this page and, where needed, ask for your consent again.`,
+  updated: LEGAL_UPDATED,
+  body: PRIVACY_BODY,
 };
 
 export const TERMS_DEFAULTS: LegalContent = {
   title: "Terms of Use",
-  updated: "",
-  body: `## Welcome
-By registering for Light Growth Academy you agree to these terms and to our Privacy Policy.
-
-## Your account
-- Give true information when you register and keep your password private.
-- One person, one account.
-- New accounts may need to be approved by an Academy admin before you can use the app.
-
-## Honest reporting
-The Academy only works when reports are honest. Report each task as Done, Partial or Not done within the time given. Mentors and admins may correct a report and will give a reason.
-
-## Respect
-Treat your buddy, mentor and fellow members with kindness. We may suspend accounts that are abusive or misuse the service.
-
-## Resources
-Books and sermons are provided for your personal spiritual growth. Please do not sell them or copy them for commercial use.
-
-## Changes and ending
-We may update the app and these terms. You may stop using the Academy at any time and ask us to delete your data. We may suspend or remove accounts that break these terms.
-
-## Contact
-Use the contact details at the bottom of this page for any question about these terms.`,
+  updated: LEGAL_UPDATED,
+  body: TERMS_BODY,
 };
 
 export function merge<T extends object>(defaults: T, stored: unknown): T {

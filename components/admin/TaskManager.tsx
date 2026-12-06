@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { LEVEL_NAMES, type TaskRow } from "@/lib/admin-types";
+import { safeUrl, linkKind } from "@/lib/task-links";
 import { NoticeBanner, useRun } from "./useRun";
 
 interface Props {
@@ -43,6 +44,21 @@ function RecurrenceSelect({
   );
 }
 
+const LINK_HELP =
+  "A Bible reading, a YouTube video or any web page. Members see it as a button on the task. Start it with https://";
+
+/** "Read Psalm 23 | https://… | Read it" gives that one task its own link (and button text). */
+function parseLine(line: string, shared: { url: string; label: string }) {
+  const [title, url, label] = line.split("|").map((x) => x.trim());
+  const link = (url || shared.url).trim();
+  return {
+    title,
+    link_url: link || null,
+    link_label: link ? label || shared.label.trim() || null : null,
+    bad: link !== "" && !safeUrl(link),
+  };
+}
+
 // Tasks that change today's list are refreshed straight away; otherwise the 5-minute check does it.
 async function refreshToday() {
   await createClient().rpc("admin_resync_day");
@@ -59,11 +75,18 @@ function AddTasks({
   const [recurrence, setRecurrence] = useState<Recurrence>("daily");
   const [start, setStart] = useState(tomorrow);
   const [end, setEnd] = useState("");
+  const [linkUrl, setLinkUrl] = useState("");
+  const [linkLabel, setLinkLabel] = useState("");
 
   const lines = titles
     .split("\n")
     .map((l) => l.trim())
     .filter(Boolean);
+  const parsed = lines.map((l) =>
+    parseLine(l, { url: linkUrl, label: linkLabel }),
+  );
+  const badLink =
+    parsed.some((p) => p.bad) || (linkUrl.trim() !== "" && !safeUrl(linkUrl));
 
   return (
     <section className="card stack">
@@ -73,9 +96,42 @@ function AddTasks({
         <textarea
           value={titles}
           onChange={(e) => setTitles(e.target.value)}
-          placeholder={"Morning prayer (10 min)\nRead one Psalm"}
+          placeholder={
+            "Morning prayer (10 min)\nRead Psalm 23 | https://www.bible.com/bible/111/PSA.23.NIV"
+          }
         />
+        <span className="help">
+          To give one task its own link, type it after a | on the same line.
+        </span>
       </label>
+      <div className="grid-form">
+        <label className="field">
+          <span>Link for these tasks (optional)</span>
+          <input
+            type="url"
+            inputMode="url"
+            value={linkUrl}
+            onChange={(e) => setLinkUrl(e.target.value)}
+            placeholder="https://www.youtube.com/watch?v=…"
+          />
+          <span className="help">{LINK_HELP}</span>
+        </label>
+        <label className="field">
+          <span>Button text (optional)</span>
+          <input
+            type="text"
+            maxLength={60}
+            value={linkLabel}
+            onChange={(e) => setLinkLabel(e.target.value)}
+            placeholder="Read the passage / Watch the video"
+          />
+        </label>
+      </div>
+      {badLink && (
+        <div className="banner error" role="alert">
+          A link must start with https:// or http://
+        </div>
+      )}
       <div className="grid-form">
         <label className="field">
           <span>How often</span>
@@ -118,11 +174,13 @@ function AddTasks({
       <div className="row">
         <button
           className="btn btn-primary"
-          disabled={busy || lines.length === 0 || !start}
+          disabled={busy || lines.length === 0 || !start || badLink}
           onClick={async () => {
-            const rows = lines.map((title, i) => ({
+            const rows = parsed.map(({ title, link_url, link_label }, i) => ({
               level,
               title,
+              link_url,
+              link_label,
               is_oral: oral,
               recurrence,
               start_date: start,
@@ -137,7 +195,11 @@ function AddTasks({
               },
               `${rows.length} task${rows.length > 1 ? "s" : ""} added.`,
             );
-            if (ok) setTitles("");
+            if (ok) {
+              setTitles("");
+              setLinkUrl("");
+              setLinkLabel("");
+            }
           }}
         >
           Add {lines.length > 1 ? `${lines.length} tasks` : "task"}
@@ -156,6 +218,9 @@ function EditRow({ task, onDone }: { task: TaskRow; onDone: () => void }) {
   const [start, setStart] = useState(task.start_date);
   const [end, setEnd] = useState(task.end_date ?? "");
   const [order, setOrder] = useState(String(task.sort_order));
+  const [linkUrl, setLinkUrl] = useState(task.link_url ?? "");
+  const [linkLabel, setLinkLabel] = useState(task.link_label ?? "");
+  const badLink = linkUrl.trim() !== "" && !safeUrl(linkUrl);
 
   return (
     <tr>
@@ -202,6 +267,33 @@ function EditRow({ task, onDone }: { task: TaskRow; onDone: () => void }) {
               />
             </label>
           </div>
+          <div className="grid-form">
+            <label className="field">
+              <span>Link (optional)</span>
+              <input
+                type="url"
+                inputMode="url"
+                value={linkUrl}
+                onChange={(e) => setLinkUrl(e.target.value)}
+                placeholder="https://…"
+              />
+              <span className="help">{LINK_HELP}</span>
+            </label>
+            <label className="field">
+              <span>Button text (optional)</span>
+              <input
+                type="text"
+                maxLength={60}
+                value={linkLabel}
+                onChange={(e) => setLinkLabel(e.target.value)}
+              />
+            </label>
+          </div>
+          {badLink && (
+            <div className="banner error" role="alert">
+              A link must start with https:// or http://
+            </div>
+          )}
           <label className="check">
             <input
               type="checkbox"
@@ -213,7 +305,7 @@ function EditRow({ task, onDone }: { task: TaskRow; onDone: () => void }) {
           <div className="row wrap">
             <button
               className="btn btn-primary"
-              disabled={busy || title.trim().length === 0 || !start}
+              disabled={busy || title.trim().length === 0 || !start || badLink}
               onClick={async () => {
                 const ok = await run(async () => {
                   const res = await createClient()
@@ -225,6 +317,10 @@ function EditRow({ task, onDone }: { task: TaskRow; onDone: () => void }) {
                       start_date: start,
                       end_date: recurrence === "once" ? null : end || null,
                       sort_order: Number(order) || 0,
+                      link_url: linkUrl.trim() || null,
+                      link_label: linkUrl.trim()
+                        ? linkLabel.trim() || null
+                        : null,
                     })
                     .eq("id", task.id);
                   if (!res.error) await refreshToday();
@@ -267,6 +363,22 @@ function TaskLine({
             {" "}
             <span className="badge">oral</span>
           </>
+        )}
+        {safeUrl(task.link_url) && (
+          <div className="muted">
+            {linkKind(task.link_url as string) === "video"
+              ? "▶"
+              : linkKind(task.link_url as string) === "bible"
+                ? "📖"
+                : "↗"}{" "}
+            <a
+              href={safeUrl(task.link_url) as string}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {task.link_label || task.link_url}
+            </a>
+          </div>
         )}
         <NoticeBanner notice={notice} />
       </td>

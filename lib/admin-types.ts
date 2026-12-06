@@ -30,6 +30,8 @@ export interface TaskRow {
   end_date: string | null;
   sort_order: number;
   archived: boolean;
+  link_url: string | null;
+  link_label: string | null;
 }
 
 export const LEVEL_NAMES: Record<number, string> = {

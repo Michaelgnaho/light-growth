@@ -3,11 +3,12 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://lightgrowthacademy.com").replace(/\/$/, "");
 
 /** Where the button in each email takes the reader. Anything not listed opens Today. */
-const LINKS: Record<string, { path: string; label: string }> = {
+export const LINKS: Record<string, { path: string; label: string }> = {
   tasks_released: { path: "/today", label: "Open today's tasks" },
   reminder: { path: "/today", label: "Report my tasks" },
   buddy_report: { path: "/buddy", label: "See my buddy" },
   buddy_written_report: { path: "/buddy", label: "See my buddy" },
+  buddy_message: { path: "/buddy/chat", label: "Open the chat" },
   mentor_all_done: { path: "/today", label: "Open the app" },
   missed_day: { path: "/today", label: "Open the app" },
   red_alert: { path: "/admin", label: "Open the admin area" },
@@ -68,4 +69,20 @@ export function renderEmail(
 </body></html>`;
 
   return { subject, text: `${text}\n\n${link.label}: ${url}\n`, html };
+}
+
+/** The short title and text of a push notification, filled from the same template mechanism as the emails. */
+export function renderPush(
+  tpl: { subject: string | null; body: string },
+  payload: Record<string, unknown>,
+  person: { full_name: string },
+  key: string,
+) {
+  const first = (person.full_name || "").trim().split(/\s+/)[0] || "friend";
+  const vars = { name: person.full_name, first_name: first, ...payload };
+  const title = fill(tpl.subject ?? "Light Growth Academy", vars).replace(/\s+/g, " ").trim().slice(0, 80);
+  // Pushes are short: first paragraph only, no list formatting.
+  const body = fill(tpl.body, vars).split(/\n\s*\n/)[0].replace(/\s+/g, " ").trim().slice(0, 180);
+  const link = LINKS[key] ?? { path: "/today", label: "" };
+  return { title, body, url: link.path, tag: key };
 }

@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import PushToggle from "@/components/PushToggle";
 import InstallButton from "@/components/InstallButton";
 import SignOutButton from "@/components/SignOutButton";
 import { createClient } from "@/lib/supabase/client";
@@ -24,6 +25,17 @@ export default function RemindersForm({ profile }: { profile: Profile }) {
   const [buddy, setBuddy] = useState(profile.notify_buddy);
   const [mentor, setMentor] = useState(profile.notify_mentor);
   const [admin, setAdmin] = useState(profile.notify_admin);
+  const [push, setPush] = useState(profile.notify_push);
+  const [sharePhone, setSharePhone] = useState(profile.share_phone_with_buddy);
+  const [tz, setTz] = useState(profile.time_zone);
+  const zones = useMemo(() => {
+    const all =
+      typeof Intl.supportedValuesOf === "function"
+        ? Intl.supportedValuesOf("timeZone")
+        : [];
+    return all.includes(profile.time_zone) ? all : [profile.time_zone, ...all];
+  }, [profile.time_zone]);
+  const anyChannel = email || push;
   const [msg, setMsg] = useState<string | null>(null);
 
   const isMember = profile.roles.includes("member");
@@ -41,6 +53,9 @@ export default function RemindersForm({ profile }: { profile: Profile }) {
         notify_buddy: buddy,
         notify_mentor: mentor,
         notify_admin: admin,
+        notify_push: push,
+        share_phone_with_buddy: sharePhone,
+        time_zone: tz,
       })
       .eq("id", profile.id);
     setMsg(error ? error.message : "Saved.");
@@ -48,12 +63,26 @@ export default function RemindersForm({ profile }: { profile: Profile }) {
 
   return (
     <div className="stack">
-      <h1>Reminders and emails</h1>
+      <h1>Reminders and notifications</h1>
       <div className="card stack">
         {isMember && (
           <>
             <label className="field">
-              <span>Your reminder time ({profile.time_zone})</span>
+              <span>Your time zone</span>
+              <select value={tz} onChange={(e) => setTz(e.target.value)}>
+                {zones.map((z) => (
+                  <option key={z} value={z}>
+                    {z}
+                  </option>
+                ))}
+              </select>
+              <span className="help">
+                Your tasks appear every morning in this time zone and you have
+                24 hours to report. If you travel or move, change it here.
+              </span>
+            </label>
+            <label className="field">
+              <span>Your reminder time ({tz})</span>
               <select value={time} onChange={(e) => setTime(e.target.value)}>
                 {TIMES.map((t) => (
                   <option key={t} value={t}>
@@ -68,6 +97,23 @@ export default function RemindersForm({ profile }: { profile: Profile }) {
             </p>
           </>
         )}
+        <h3>Push notifications</h3>
+        <PushToggle />
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={push}
+            onChange={(e) => setPush(e.target.checked)}
+          />
+          <span>
+            <strong>Allow push notifications</strong>
+            <br />
+            <span className="muted">
+              Turn this off to stop push notifications on all your devices.
+            </span>
+          </span>
+        </label>
+        <h3>Email</h3>
         <label className="check">
           <input
             type="checkbox"
@@ -82,13 +128,13 @@ export default function RemindersForm({ profile }: { profile: Profile }) {
             </span>
           </span>
         </label>
-        <div className="stack" style={{ opacity: email ? 1 : 0.5 }}>
+        <div className="stack" style={{ opacity: anyChannel ? 1 : 0.5 }}>
           <h3>Tell me when</h3>
           {isMember && (
             <label className="check">
               <input
                 type="checkbox"
-                disabled={!email}
+                disabled={!anyChannel}
                 checked={tasks}
                 onChange={(e) => setTasks(e.target.checked)}
               />
@@ -99,18 +145,18 @@ export default function RemindersForm({ profile }: { profile: Profile }) {
             <label className="check">
               <input
                 type="checkbox"
-                disabled={!email}
+                disabled={!anyChannel}
                 checked={buddy}
                 onChange={(e) => setBuddy(e.target.checked)}
               />
-              <span>My buddy reports on a task</span>
+              <span>My buddy reports on a task or sends me a message</span>
             </label>
           )}
           {isMentor && (
             <label className="check">
               <input
                 type="checkbox"
-                disabled={!email}
+                disabled={!anyChannel}
                 checked={mentor}
                 onChange={(e) => setMentor(e.target.checked)}
               />
@@ -123,7 +169,7 @@ export default function RemindersForm({ profile }: { profile: Profile }) {
             <label className="check">
               <input
                 type="checkbox"
-                disabled={!email}
+                disabled={!anyChannel}
                 checked={admin}
                 onChange={(e) => setAdmin(e.target.checked)}
               />
@@ -133,6 +179,27 @@ export default function RemindersForm({ profile }: { profile: Profile }) {
             </label>
           )}
         </div>
+        {isMember && (
+          <>
+            <h3>My buddy</h3>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={sharePhone}
+                onChange={(e) => setSharePhone(e.target.checked)}
+              />
+              <span>
+                <strong>Show my WhatsApp number to my buddy</strong>
+                <br />
+                <span className="muted">
+                  Your buddy will see a WhatsApp button that opens a chat with{" "}
+                  {profile.phone ?? "your number"}. Leave this off to chat only
+                  inside the app. You can change it at any time.
+                </span>
+              </span>
+            </label>
+          </>
+        )}
         <button className="btn btn-primary" onClick={save}>
           Save
         </button>
@@ -145,7 +212,8 @@ export default function RemindersForm({ profile }: { profile: Profile }) {
       <section className="card stack" aria-labelledby="install-title">
         <h2 id="install-title">Install on this device</h2>
         <p className="muted">
-          Add Light Growth Academy to your home screen so your tasks and reminders are one tap away.
+          Add Light Growth Academy to your home screen so your tasks and
+          reminders are one tap away.
         </p>
         <InstallButton showInstalled fullWidth />
       </section>

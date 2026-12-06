@@ -10,7 +10,7 @@ const CONSENTS = [
   {
     key: "data_sharing",
     label:
-      "I consent to my spiritual practice data being stored and seen by my buddy, my mentor and the admins.",
+      "I consent to my spiritual practice information (which reveals my religious belief) being stored and seen by my buddy, my mentor and the admins, and to the reflections I choose to share being seen by other members.",
   },
   {
     key: "reminders",
@@ -212,7 +212,15 @@ export default function RegisterPage() {
               {c.key === "terms_privacy" && (
                 <>
                   {" "}
-                  (<Link href="/terms" target="_blank">Terms</Link> · <Link href="/privacy" target="_blank">Privacy</Link>)
+                  (
+                  <Link href="/terms" target="_blank">
+                    Terms
+                  </Link>{" "}
+                  ·{" "}
+                  <Link href="/privacy" target="_blank">
+                    Privacy
+                  </Link>
+                  )
                 </>
               )}
             </span>

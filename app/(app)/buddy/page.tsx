@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { localTimeIn, whatsappUrl } from "@/lib/whatsapp";
 import { gradeClass, statusLabel, type Grade } from "@/lib/scoring";
 import type { ReportStatus } from "@/lib/types";
 
@@ -6,6 +8,9 @@ export const metadata = { title: "My buddy" };
 
 interface BuddyOverview {
   name: string;
+  country: string | null;
+  time_zone: string | null;
+  whatsapp: string | null;
   level: number;
   today_score: number | null;
   week_avg: number | null;
@@ -32,11 +37,21 @@ export default async function BuddyPage() {
       </div>
     );
   }
+  const first = b.name.split(" ")[0];
+  const wa = whatsappUrl(b.whatsapp);
+  const theirTime = localTimeIn(b.time_zone);
   return (
     <div className="stack">
       <h1>My buddy</h1>
       <div className="card">
         <strong>{b.name}</strong> · Level {b.level}
+        {(b.country || theirTime) && (
+          <div className="muted">
+            {[b.country, theirTime ? `their time now ${theirTime}` : null]
+              .filter(Boolean)
+              .join(" · ")}
+          </div>
+        )}
         <div className="muted">
           Weekly {b.week_avg == null ? "–" : `${Math.round(b.week_avg)}%`}
           {b.week_grade && (
@@ -47,6 +62,32 @@ export default async function BuddyPage() {
           )}
         </div>
       </div>
+      <div className="row wrap">
+        <Link
+          className="btn btn-primary"
+          href="/buddy/chat"
+          style={{ textDecoration: "none" }}
+        >
+          Message {first}
+        </Link>
+        {wa && (
+          <a
+            className="btn"
+            href={wa}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "none" }}
+          >
+            WhatsApp {first}
+          </a>
+        )}
+      </div>
+      {!wa && (
+        <p className="help">
+          {first} has not chosen to show their WhatsApp number. You can still
+          message them here.
+        </p>
+      )}
       {b.missed_streak > 0 && (
         <div className="banner error" role="status">
           {b.name.split(" ")[0]} has not reported for {b.missed_streak} day

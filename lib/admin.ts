@@ -51,3 +51,19 @@ export function fmtDateTime(value: string | null | undefined): string {
     minute: "2-digit",
   });
 }
+
+/** Countries are typed by members, so compare them loosely ("nigeria " = "Nigeria"). */
+export function sameCountry(a: string | null | undefined, b: string | null | undefined): boolean {
+  const n = (x: string | null | undefined) => (x ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  return n(a) !== "" && n(a) === n(b);
+}
+
+/** What time it is for someone right now, e.g. "Tue 14:05". */
+export function localNow(tz: string | null | undefined): string {
+  if (!tz) return "–";
+  try {
+    return new Date().toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: tz });
+  } catch {
+    return "–";
+  }
+}
