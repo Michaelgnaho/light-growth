@@ -53,8 +53,12 @@ export function fmtDateTime(value: string | null | undefined): string {
 }
 
 /** Countries are typed by members, so compare them loosely ("nigeria " = "Nigeria"). */
-export function sameCountry(a: string | null | undefined, b: string | null | undefined): boolean {
-  const n = (x: string | null | undefined) => (x ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+export function sameCountry(
+  a: string | null | undefined,
+  b: string | null | undefined,
+): boolean {
+  const n = (x: string | null | undefined) =>
+    (x ?? "").trim().toLowerCase().replace(/\s+/g, " ");
   return n(a) !== "" && n(a) === n(b);
 }
 
@@ -62,8 +66,42 @@ export function sameCountry(a: string | null | undefined, b: string | null | und
 export function localNow(tz: string | null | undefined): string {
   if (!tz) return "–";
   try {
-    return new Date().toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: tz });
+    return new Date().toLocaleString("en-GB", {
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: tz,
+    });
   } catch {
     return "–";
+  }
+}
+
+/** The same rule the database uses: is this task part of the list on this day? */
+export function taskDueOn(
+  t: {
+    recurrence: string;
+    start_date: string;
+    end_date: string | null;
+    archived?: boolean;
+  },
+  day: string,
+): boolean {
+  if (t.archived) return false;
+  if (t.start_date > day) return false;
+  if (t.end_date && t.end_date < day) return false;
+  const diff = Math.round(
+    (Date.parse(`${day}T00:00:00Z`) - Date.parse(`${t.start_date}T00:00:00Z`)) /
+      86_400_000,
+  );
+  switch (t.recurrence) {
+    case "once":
+      return diff === 0;
+    case "daily":
+      return true;
+    case "weekly":
+      return diff % 7 === 0;
+    default:
+      return diff % 14 === 0;
   }
 }

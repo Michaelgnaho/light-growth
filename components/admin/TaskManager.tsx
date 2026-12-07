@@ -66,9 +66,10 @@ async function refreshToday() {
 
 function AddTasks({
   level,
+  today,
   tomorrow,
   nextOrder,
-}: Pick<Props, "level" | "tomorrow" | "nextOrder">) {
+}: Pick<Props, "level" | "today" | "tomorrow" | "nextOrder">) {
   const { run, busy, notice } = useRun();
   const [titles, setTitles] = useState("");
   const [oral, setOral] = useState(false);
@@ -171,6 +172,30 @@ function AddTasks({
         score of members who have already reported. Starting tomorrow is
         gentler.
       </p>
+      {start > today && (
+        <div className="banner" role="status">
+          <strong>
+            These tasks start on {start}, so Level {level} members will not see
+            them today.
+          </strong>{" "}
+          If nothing else is scheduled for Level {level} today, they will see no
+          new tasks until then.{" "}
+          <button
+            type="button"
+            className="btn small"
+            onClick={() => setStart(today)}
+          >
+            Start today instead
+          </button>
+        </div>
+      )}
+      {recurrence !== "daily" && recurrence !== "once" && (
+        <p className="help">
+          &quot;{RECURRENCE[recurrence]}&quot; tasks appear only on that day
+          each cycle. On the other days Level {level} has nothing, unless you
+          also add &quot;Every day&quot; tasks.
+        </p>
+      )}
       <div className="row">
         <button
           className="btn btn-primary"
@@ -193,7 +218,7 @@ function AddTasks({
                 if (!res.error) await refreshToday();
                 return res;
               },
-              `${rows.length} task${rows.length > 1 ? "s" : ""} added.`,
+              `${rows.length} task${rows.length > 1 ? "s" : ""} added.${start > today ? ` They start on ${start}, not today.` : " Members will see them within a few minutes."}`,
             );
             if (ok) {
               setTitles("");
@@ -430,7 +455,12 @@ export default function TaskManager({
   const [editing, setEditing] = useState<string | null>(null);
   return (
     <div className="stack">
-      <AddTasks level={level} tomorrow={tomorrow} nextOrder={nextOrder} />
+      <AddTasks
+        level={level}
+        today={today}
+        tomorrow={tomorrow}
+        nextOrder={nextOrder}
+      />
       <h2 className="section-title">{LEVEL_NAMES[level]} tasks</h2>
       {tasks.length === 0 ? (
         <div className="card muted">

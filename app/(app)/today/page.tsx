@@ -117,6 +117,7 @@ export default async function TodayPage() {
       {header}
       <TodayClient
         userId={user.id}
+        timeZone={profile.time_zone}
         day={day}
         tasks={(tasksRes.data ?? []) as DailyTask[]}
         reports={(reportsRes.data ?? []) as TaskReport[]}

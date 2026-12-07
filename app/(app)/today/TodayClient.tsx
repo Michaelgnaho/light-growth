@@ -22,6 +22,7 @@ import type {
 
 interface Props {
   userId: string;
+  timeZone: string;
   day: MemberDay;
   tasks: DailyTask[];
   reports: TaskReport[];
@@ -73,6 +74,7 @@ function TaskLink({
 const THREE_HOURS = 3 * 3600 * 1000;
 
 export default function TodayClient({
+  timeZone,
   userId,
   day,
   tasks,
@@ -94,6 +96,14 @@ export default function TodayClient({
   const deadline = new Date(day.deadline_at).getTime();
   const msLeft = deadline - now;
   const expired = msLeft <= 0 || day.closed_at !== null;
+  // The newest day this member has is over, and it is not today's date: nothing has been released for them today.
+  let localToday = day.day_date;
+  try {
+    localToday = new Date(now).toLocaleDateString("en-CA", { timeZone });
+  } catch {
+    // keep the day's own date
+  }
+  const waitingForNewDay = expired && day.day_date < localToday;
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30_000);
@@ -155,9 +165,11 @@ export default function TodayClient({
       </div>
 
       <div className="banner" role="status">
-        {expired
-          ? "Reporting for today is closed."
-          : `Time left to report: ${formatHours(msLeft)}`}
+        {waitingForNewDay
+          ? "Today's tasks have not been released for you yet. They appear here as soon as they are ready, so check again in a few minutes. The last day is closed."
+          : expired
+            ? "Reporting for today is closed."
+            : `Time left to report: ${formatHours(msLeft)}`}
       </div>
       {!expired && remaining > 0 && msLeft <= THREE_HOURS && (
         <div className="banner error" role="alert">

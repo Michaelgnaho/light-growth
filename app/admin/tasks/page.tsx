@@ -1,6 +1,6 @@
 import Link from "next/link";
 import TaskManager from "@/components/admin/TaskManager";
-import { addDays, todayIn } from "@/lib/admin";
+import { addDays, taskDueOn, todayIn } from "@/lib/admin";
 import { LEVEL_NAMES, type TaskRow } from "@/lib/admin-types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,7 +16,7 @@ export default async function TasksPage({
   const showArchived = sp.archived === "1";
 
   const supabase = await createClient();
-  const [{ data: settings }, { data: all }] = await Promise.all([
+  const [{ data: settings }, { data: all }, { count: memberCount }] = await Promise.all([
     supabase
       .from("settings")
       .select("community_tz")
@@ -27,6 +27,12 @@ export default async function TasksPage({
       .eq("level", level)
       .order("sort_order")
       .order("created_at"),
+    supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("level", level)
+      .eq("status", "active")
+      .contains("roles", ["member"]),
   ]);
   const today = todayIn(settings?.community_tz ?? "Africa/Lagos");
   const rows = ((all ?? []) as TaskRow[]).filter(
@@ -34,6 +40,7 @@ export default async function TasksPage({
   );
   const nextOrder =
     Math.max(0, ...((all ?? []) as TaskRow[]).map((t) => t.sort_order)) + 1;
+  const dueToday = ((all ?? []) as TaskRow[]).filter((t) => taskDueOn(t, today)).length;
   const archivedCount = ((all ?? []) as TaskRow[]).filter(
     (t) => t.archived,
   ).length;
@@ -61,6 +68,13 @@ export default async function TasksPage({
           </Link>
         ))}
       </nav>
+      {(memberCount ?? 0) > 0 && dueToday === 0 && (
+        <div className="banner error" role="alert">
+          <strong>Level {level} has no tasks for today.</strong> {memberCount} member{memberCount === 1 ? "" : "s"} at this
+          level will see no new tasks, and their Today page shows the last day as closed. Add a task that starts today
+          (or an &quot;Every day&quot; task) to fix it.
+        </div>
+      )}
       {archivedCount > 0 && (
         <p className="help">
           <Link
