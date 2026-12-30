@@ -193,8 +193,8 @@ export default function RemindersForm({ profile }: { profile: Profile }) {
                 <br />
                 <span className="muted">
                   Your buddy will see a WhatsApp button that opens a chat with{" "}
-                  {profile.phone ?? "your number"}. Leave this off to chat only
-                  inside the app. You can change it at any time.
+                  {profile.phone ?? "your number"}. This is on unless you turn
+                  it off. Turn it off to chat only inside the app.
                 </span>
               </span>
             </label>

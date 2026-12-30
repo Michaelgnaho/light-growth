@@ -161,6 +161,10 @@ export default function RegisterPage() {
             placeholder="+234…"
             required
           />
+          <span className="muted">
+            Your mentor and buddy can see this. You can hide it from your buddy
+            later under Reminders.
+          </span>
         </label>
         <label className="field">
           <span>Password</span>

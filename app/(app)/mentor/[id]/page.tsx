@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import MenteeContact, { type Contact } from "@/components/mentor/MenteeContact";
 import MenteeDay, { type MenteeTask } from "@/components/mentor/MenteeDay";
 import MenteeExtension from "@/components/mentor/MenteeExtension";
 import { fmtDate, fmtDateTime, todayIn } from "@/lib/admin";
@@ -25,9 +26,9 @@ export default async function MenteePage({ params, searchParams }: { params: Pro
   // RLS only returns this person if they are the caller's mentee (or the caller is an admin).
   const { data: person } = await supabase
     .from("profiles")
-    .select("id, full_name, level, status, roles")
+    .select("id, full_name, level, status, roles, phone, email, country, time_zone")
     .eq("id", id)
-    .maybeSingle<{ id: string; full_name: string; level: number; status: string; roles: string[] }>();
+    .maybeSingle<{ id: string; full_name: string; level: number; status: string; roles: string[] } & Contact>();
   if (!person || person.id === user.id) notFound();
 
   const [{ data: settings }, { data: days }, { data: written }, { data: overrides }] = await Promise.all([
@@ -72,6 +73,10 @@ export default async function MenteePage({ params, searchParams }: { params: Pro
         <h1>{person.full_name}</h1>
         <p className="muted">Level {person.level}</p>
       </div>
+
+      <section className="card">
+        <MenteeContact name={person.full_name} contact={person} />
+      </section>
 
       {dayList.length === 0 ? (
         <div className="card muted">This mentee has not had any task days yet.</div>

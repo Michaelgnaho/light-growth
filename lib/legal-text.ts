@@ -149,6 +149,8 @@ Please do not share in your reflections anything you would not want other member
 | Your reflections (written and voice notes) | Yes | Yes | Yes | Yes | Yes |
 | Changes a mentor made to your report, with the reason | Yes | No | Yes | Yes | No |
 
+Your buddy can also see your WhatsApp number. This is on by default and you can turn it off at any time under Reminders. Your mentor can see your phone number and email address.
+
 Mentors can see only their own mentees by default. Our leaders are bound by confidentiality, and may use your information only to serve you within the Academy.
 
 ## 7. Reflections and voice notes

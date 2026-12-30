@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import MenteeContact, { type Contact } from "@/components/mentor/MenteeContact";
 import MenteeExtension from "@/components/mentor/MenteeExtension";
 import SeesAllToggle from "@/components/mentor/SeesAllToggle";
 import { fmtDate, todayIn } from "@/lib/admin";
-import { gradeClass, type Grade } from "@/lib/scoring";
+import { gradeClass, statusLabel, type Grade } from "@/lib/scoring";
 import { createClient } from "@/lib/supabase/server";
+import type { ReportStatus } from "@/lib/types";
 
 export const metadata = { title: "Mentor area" };
 
@@ -20,6 +22,10 @@ interface Row {
 }
 interface Written { id: string; user_id: string; day_date: string; body: string; updated_at: string }
 interface Alert { id: string; user_id: string; kind: "missed_day" | "red_alert"; day_date: string; streak: number; created_at: string }
+
+interface Day { user_id: string; day_date: string; level: number; score: number | null }
+interface Task { id: string; day_date: string; level: number; title: string }
+interface TaskReport { user_id: string; daily_task_id: string; status: ReportStatus }
 
 const pct = (n: number | null) => (n == null ? "–" : `${Math.round(n)}%`);
 
@@ -72,6 +78,33 @@ export default async function MentorPage() {
   });
   const reportedToday = mine.filter((m) => reports.some((r) => r.user_id === m.member_id && r.day_date === today)).length;
 
+  // Contacts and the last 7 task days for each of my mentees.
+  const from = new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 10);
+  const [{ data: contactRows }, { data: dayRows }] = mineIds.length
+    ? await Promise.all([
+        supabase.from("profiles").select("id, phone, email, country, time_zone").in("id", mineIds),
+        supabase.from("member_days").select("user_id, day_date, level, score").in("user_id", mineIds).gte("day_date", from).lte("release_at", new Date().toISOString()).order("day_date", { ascending: false }),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const contacts = new Map(((contactRows ?? []) as (Contact & { id: string })[]).map((c) => [c.id, c]));
+  const days = new Map<string, Day[]>();
+  ((dayRows ?? []) as Day[]).forEach((d) => {
+    const list = days.get(d.user_id) ?? [];
+    if (list.length < 7) days.set(d.user_id, [...list, d]);
+  });
+
+  // Task by task for each mentee's latest day.
+  const current = [...days.values()].map((list) => list[0]);
+  const currentDates = [...new Set(current.map((d) => d.day_date))];
+  const [{ data: taskRows }, { data: repRows }] = current.length
+    ? await Promise.all([
+        supabase.from("daily_tasks").select("id, day_date, level, title").in("day_date", currentDates).order("sort_order"),
+        supabase.from("task_reports").select("user_id, daily_task_id, status").in("user_id", mineIds).in("day_date", currentDates),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const tasks = (taskRows ?? []) as Task[];
+  const statuses = new Map(((repRows ?? []) as TaskReport[]).map((r) => [`${r.user_id}:${r.daily_task_id}`, r.status]));
+
   return (
     <div className="stack">
       <div>
@@ -103,11 +136,18 @@ export default async function MentorPage() {
         {mine.length === 0 && <div className="card muted">No one has been assigned to you yet. An admin does this from the member’s page.</div>}
         {mine.map((m) => {
           const last = latest.get(m.member_id);
+          const contact = contacts.get(m.member_id);
+          const recent = days.get(m.member_id) ?? [];
+          const day = recent[0];
+          const dayTasks = day ? tasks.filter((t) => t.day_date === day.day_date && t.level === day.level) : [];
           return (
-            <Link key={m.member_id} href={`/mentor/${m.member_id}`} className="card" style={{ display: "block", textDecoration: "none", color: "inherit" }}>
+            <article key={m.member_id} className="card stack">
               <div className="row between" style={{ alignItems: "flex-start" }}>
                 <div>
-                  <strong>{m.member_name}</strong> · Level {m.member_level}
+                  <Link href={`/mentor/${m.member_id}`}>
+                    <strong>{m.member_name}</strong>
+                  </Link>{" "}
+                  · Level {m.member_level}
                   <div className="muted">
                     Today {pct(m.today_score)} · Week {pct(m.week_avg)}
                     {m.week_grade && (
@@ -120,6 +160,36 @@ export default async function MentorPage() {
                 </div>
                 {m.missed_streak > 0 && <span className={`badge ${m.missed_streak >= 3 ? "red" : "warn"}`}>{m.missed_streak} missed</span>}
               </div>
+
+              {contact && <MenteeContact name={m.member_name} contact={contact} />}
+
+              {recent.length > 0 && (
+                <div className="chips" aria-label={`Recent days for ${m.member_name}`}>
+                  {recent.map((d, i) => (
+                    <Link key={d.day_date} className="pill" href={`/mentor/${m.member_id}?day=${d.day_date}`}>
+                      {fmtDate(d.day_date)}: {d.score != null ? pct(d.score) : i === 0 ? pct(m.today_score) : "open"}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              {dayTasks.length > 0 && (
+                <details>
+                  <summary>Tasks for {fmtDate(day.day_date)}</summary>
+                  <ul className="mentee-tasks">
+                    {dayTasks.map((t) => {
+                      const status = statuses.get(`${m.member_id}:${t.id}`);
+                      return (
+                        <li key={t.id}>
+                          <span>{t.title}</span>
+                          <span className="muted">{status ? statusLabel[status] : "Not reported"}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              )}
+
               {last ? (
                 <p className="snippet">
                   <span className="muted">Written report, {fmtDate(last.day_date)}</span>
@@ -127,9 +197,11 @@ export default async function MentorPage() {
                   {last.body.length > 160 ? `${last.body.slice(0, 160).trim()}…` : last.body}
                 </p>
               ) : (
-                <p className="muted" style={{ margin: ".5rem 0 0" }}>No written report yet.</p>
+                <p className="muted" style={{ margin: 0 }}>No written report yet.</p>
               )}
-            </Link>
+
+              <Link href={`/mentor/${m.member_id}`}>See full activity</Link>
+            </article>
           );
         })}
       </section>
