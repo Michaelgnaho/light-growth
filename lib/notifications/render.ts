@@ -1,6 +1,8 @@
 // Turns a queued notification into a ready-to-send email (subject, plain text and HTML).
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://lightgrowthacademy.com").replace(/\/$/, "");
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://lightgrowthacademy.com"
+).replace(/\/$/, "");
 
 /** Where the button in each email takes the reader. Anything not listed opens Today. */
 export const LINKS: Record<string, { path: string; label: string }> = {
@@ -12,13 +14,17 @@ export const LINKS: Record<string, { path: string; label: string }> = {
   mentor_all_done: { path: "/today", label: "Open the app" },
   missed_day: { path: "/today", label: "Open the app" },
   red_alert: { path: "/admin", label: "Open the admin area" },
-  admin_new_member: { path: "/admin/members?status=pending", label: "Open Members" },
+  admin_new_member: {
+    path: "/admin/members?status=pending",
+    label: "Open Members",
+  },
   admin_review_ready: { path: "/admin/reviews", label: "Open level reviews" },
   extension_granted: { path: "/today", label: "Open today's tasks" },
   override_made: { path: "/today", label: "Open the app" },
   level_review_result: { path: "/today", label: "Open the app" },
   approved: { path: "/today", label: "Open the app" },
   welcome: { path: "/today", label: "Open the app" },
+  announcement: { path: "/today", label: "Open the app" },
 };
 
 export interface Template {
@@ -28,11 +34,18 @@ export interface Template {
 }
 
 const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
 /** Makes web addresses in already-escaped text clickable. */
 const linkify = (s: string) =>
-  s.replace(/(https?:\/\/[^\s<]+)/g, (u) => `<a href="${u}" style="color:#2f7d5b;">${u}</a>`);
+  s.replace(
+    /(https?:\/\/[^\s<]+)/g,
+    (u) => `<a href="${u}" style="color:#2f7d5b;">${u}</a>`,
+  );
 
 function fill(text: string, vars: Record<string, unknown>): string {
   return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k: string) => {
@@ -48,7 +61,9 @@ export function renderEmail(
 ) {
   const first = (person.full_name || "").trim().split(/\s+/)[0] || "friend";
   const vars = { name: person.full_name, first_name: first, ...payload };
-  const subject = fill(tpl.subject ?? "Light Growth Academy", vars).replace(/\s+/g, " ").trim();
+  const subject = fill(tpl.subject ?? "Light Growth Academy", vars)
+    .replace(/\s+/g, " ")
+    .trim();
   const text = fill(tpl.body, vars);
   const link = LINKS[tpl.key] ?? { path: "/today", label: "Open the app" };
   const url = `${SITE_URL}${link.path}`;
@@ -80,9 +95,16 @@ export function renderPush(
 ) {
   const first = (person.full_name || "").trim().split(/\s+/)[0] || "friend";
   const vars = { name: person.full_name, first_name: first, ...payload };
-  const title = fill(tpl.subject ?? "Light Growth Academy", vars).replace(/\s+/g, " ").trim().slice(0, 80);
+  const title = fill(tpl.subject ?? "Light Growth Academy", vars)
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80);
   // Pushes are short: first paragraph only, no list formatting.
-  const body = fill(tpl.body, vars).split(/\n\s*\n/)[0].replace(/\s+/g, " ").trim().slice(0, 180);
+  const body = fill(tpl.body, vars)
+    .split(/\n\s*\n/)[0]
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 180);
   const link = LINKS[key] ?? { path: "/today", label: "" };
   return { title, body, url: link.path, tag: key };
 }

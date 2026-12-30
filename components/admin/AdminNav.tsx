@@ -6,6 +6,7 @@ import SignOutButton from "@/components/SignOutButton";
 const LINKS = [
   { href: "/admin", label: "Overview", exact: true },
   { href: "/admin/members", label: "Members" },
+  { href: "/admin/announcements", label: "Announcements" },
   { href: "/admin/tasks", label: "Tasks" },
   { href: "/admin/extensions", label: "Extra time" },
   { href: "/admin/reviews", label: "Level reviews" },
